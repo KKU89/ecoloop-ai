@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { ShieldCheck, Cpu, Database, Info, ExternalLink } from 'lucide-react';
 
 export const ConnectionStatusBanner: React.FC = () => {
+  const { isAdmin } = useAuth();
   const [config, setConfig] = useState<any>(null);
   const [showDetails, setShowDetails] = useState<boolean>(false);
 
@@ -11,6 +13,9 @@ export const ConnectionStatusBanner: React.FC = () => {
   }, []);
 
   if (!config) return null;
+
+  const hasMissing = Array.isArray(config.missing_credentials) && config.missing_credentials.length > 0;
+  if (!isAdmin && !hasMissing) return null;
 
   return (
     <div className="bg-slate-900 text-slate-200 border-b border-slate-800 text-xs py-2 px-4">
