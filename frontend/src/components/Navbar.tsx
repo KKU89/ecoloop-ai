@@ -73,9 +73,9 @@ export const Navbar: React.FC = () => {
             </Link>
 
             <Link
-              to="/track/demo"
+              to="/track"
               className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                isActive('/track/demo') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                isActive('/track') ? 'text-emerald-700 bg-emerald-50' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
               <QrCode className="w-4 h-4 text-emerald-600" />
@@ -177,7 +177,7 @@ export const Navbar: React.FC = () => {
             Upload E-Waste
           </Link>
           <Link
-            to="/track/demo"
+            to="/track"
             onClick={() => setMobileMenuOpen(false)}
             className="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-50"
           >

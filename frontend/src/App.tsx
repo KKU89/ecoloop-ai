@@ -72,6 +72,7 @@ export const App: React.FC = () => {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/impact" element={<EnvironmentalImpactPage />} />
+              <Route path="/track" element={<QRCodeTrackingPage />} />
               <Route path="/track/:deviceCode" element={<QRCodeTrackingPage />} />
 
               {/* Protected User Routes */}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Sparkles, Shield, User, Mail, Lock, Phone, MapPin, AlertCircle, ArrowRight } from 'lucide-react';
+import { Sparkles, Shield, User, Mail, Lock, Phone, MapPin, AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
@@ -10,91 +10,60 @@ export const RegisterPage: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<'user' | 'admin'>('user');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
-  
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match. Please re-enter carefully.');
+      return;
+    }
+
     setLoading(true);
 
     try {
       await register({
-        full_name: fullName,
-        email,
+        full_name: fullName.trim(),
+        email: email.trim(),
         password,
         role,
-        phone,
-        address
+        phone: phone.trim(),
+        address: address.trim()
       });
       navigate(role === 'admin' ? '/admin' : '/dashboard');
     } catch (err: any) {
-      setError(err.message || 'Registration failed. Please check inputs.');
+      setError(err.message || 'Account creation failed. Please check your inputs.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleQuickPreset = (selectedRole: 'user' | 'admin') => {
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    setRole(selectedRole);
-    if (selectedRole === 'admin') {
-      setFullName(`Admin Officer ${randomSuffix}`);
-      setEmail(`admin${randomSuffix}@ecoloop.ai`);
-      setPassword('Admin@1234');
-      setPhone('+1 (555) 300-8812');
-      setAddress('EcoLoop Central Hub, 100 Circular Way');
-    } else {
-      setFullName(`Eco Citizen ${randomSuffix}`);
-      setEmail(`user${randomSuffix}@ecoloop.ai`);
-      setPassword('User@1234');
-      setPhone('+1 (555) 789-4321');
-      setAddress('45 Green Meadow Lane, Portland, OR');
-    }
-  };
-
   return (
     <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50">
-      <div className="max-w-md w-full space-y-8 bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-slate-200/90 relative">
+      <div className="max-w-md w-full space-y-6 bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-slate-200/90 relative">
         <div className="text-center">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 mb-3 shadow-xs">
             <Sparkles className="w-6 h-6" />
           </div>
           <h2 className="text-2xl font-black text-slate-900 font-['Space_Grotesk']">
-            Join the EcoLoop Platform
+            Create Your EcoLoop Account
           </h2>
           <p className="mt-1 text-xs text-slate-500">
-            Create your account to register devices, track e-waste & earn impact points.
+            Sign up with your email ID and password to scan devices, request pickups & track impact.
           </p>
-        </div>
-
-        {/* Quick Demo Pre-fill */}
-        <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200/80">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 text-center">
-            One-Click Instant Testing Presets
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleQuickPreset('user')}
-              className="py-1.5 px-3 bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 rounded-xl border border-slate-200 text-xs font-bold transition-colors shadow-2xs flex items-center justify-center gap-1.5"
-            >
-              <User className="w-3.5 h-3.5 text-emerald-600" />
-              Pre-fill User
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickPreset('admin')}
-              className="py-1.5 px-3 bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-800 rounded-xl border border-slate-200 text-xs font-bold transition-colors shadow-2xs flex items-center justify-center gap-1.5"
-            >
-              <Shield className="w-3.5 h-3.5 text-amber-600" />
-              Pre-fill Admin
-            </button>
-          </div>
         </div>
 
         {error && (
@@ -104,7 +73,7 @@ export const RegisterPage: React.FC = () => {
           </div>
         )}
 
-        <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+        <form className="space-y-4" onSubmit={handleSubmit}>
           {/* Role Selection Tabs */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -121,7 +90,7 @@ export const RegisterPage: React.FC = () => {
                 }`}
               >
                 <User className="w-4 h-4" />
-                Circular User
+                User Account
               </button>
               <button
                 type="button"
@@ -133,13 +102,13 @@ export const RegisterPage: React.FC = () => {
                 }`}
               >
                 <Shield className="w-4 h-4" />
-                Operations Admin
+                Admin Account
               </button>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label htmlFor="reg-name" className="block text-xs font-bold text-slate-700 mb-1">
               Full Name
             </label>
             <div className="relative">
@@ -147,58 +116,96 @@ export const RegisterPage: React.FC = () => {
                 <User className="w-4 h-4" />
               </div>
               <input
+                id="reg-name"
                 type="text"
                 required
+                autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Jordan Smith"
+                placeholder="Enter your full name"
                 className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Email Address
+            <label htmlFor="reg-email" className="block text-xs font-bold text-slate-700 mb-1">
+              Email ID
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                 <Mail className="w-4 h-4" />
               </div>
               <input
+                id="reg-email"
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@domain.com"
+                placeholder="you@example.com"
                 className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                <Lock className="w-4 h-4" />
-              </div>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
-                className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label htmlFor="reg-password" className="block text-xs font-bold text-slate-700 mb-1">
+                Password
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <Lock className="w-4 h-4" />
+                </div>
+                <input
+                  id="reg-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Min. 6 characters"
+                  className="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600"
+                >
+                  {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reg-confirm" className="block text-xs font-bold text-slate-700 mb-1">
+                Confirm Password
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                  <Lock className="w-4 h-4" />
+                </div>
+                <input
+                  id="reg-confirm"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter password"
+                  className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="reg-phone" className="block text-xs font-bold text-slate-700 mb-1">
                 Phone Number
               </label>
               <div className="relative">
@@ -206,7 +213,9 @@ export const RegisterPage: React.FC = () => {
                   <Phone className="w-3.5 h-3.5" />
                 </div>
                 <input
-                  type="text"
+                  id="reg-phone"
+                  type="tel"
+                  autoComplete="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+1 (555)..."
@@ -216,7 +225,7 @@ export const RegisterPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label htmlFor="reg-address" className="block text-xs font-bold text-slate-700 mb-1">
                 Pickup Address / City
               </label>
               <div className="relative">
@@ -224,7 +233,9 @@ export const RegisterPage: React.FC = () => {
                   <MapPin className="w-3.5 h-3.5" />
                 </div>
                 <input
+                  id="reg-address"
                   type="text"
+                  autoComplete="street-address"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="Street, City, State"
@@ -243,18 +254,18 @@ export const RegisterPage: React.FC = () => {
               <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
             ) : (
               <>
-                <span>Complete Registration</span>
+                <span>Create Account</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
           </button>
         </form>
 
-        <div className="text-center pt-2">
+        <div className="text-center pt-2 border-t border-slate-100">
           <p className="text-xs text-slate-500">
-            Already registered on EcoLoop?{' '}
+            Already have an account?{' '}
             <Link to="/login" className="font-bold text-emerald-700 hover:underline">
-              Log In here
+              Sign In here
             </Link>
           </p>
         </div>

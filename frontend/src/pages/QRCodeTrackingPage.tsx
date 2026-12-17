@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { TrackingTimeline } from '../components/TrackingTimeline';
 import { QRCodeSVG } from 'qrcode.react';
@@ -14,20 +14,31 @@ import {
   Share2,
   Printer,
   Compass,
-  ArrowLeft
+  ArrowLeft,
+  Search
 } from 'lucide-react';
 
 export const QRCodeTrackingPage: React.FC = () => {
   const { deviceCode } = useParams<{ deviceCode: string }>();
+  const navigate = useNavigate();
 
+  const [lookupCode, setLookupCode] = useState(deviceCode || '');
   const [device, setDevice] = useState<Device | null>(null);
   const [events, setEvents] = useState<TrackingEvent[]>([]);
   const [certificate, setCertificate] = useState<RecyclingCertificate | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(deviceCode));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!deviceCode) return;
+    if (!deviceCode) {
+      setLoading(false);
+      setDevice(null);
+      setError(null);
+      return;
+    }
+    setLookupCode(deviceCode);
+    setLoading(true);
+    setError(null);
     api.getTracking(deviceCode)
       .then((res) => {
         setDevice(res.device);
@@ -43,6 +54,14 @@ export const QRCodeTrackingPage: React.FC = () => {
         setLoading(false);
       });
   }, [deviceCode]);
+
+  const handleLookupSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = lookupCode.trim();
+    if (cleaned) {
+      navigate(`/track/${encodeURIComponent(cleaned)}`);
+    }
+  };
 
   const handlePrint = () => {
     window.print();
@@ -69,6 +88,43 @@ export const QRCodeTrackingPage: React.FC = () => {
     );
   }
 
+  if (!deviceCode) {
+    return (
+      <div className="min-h-[calc(100vh-5rem)] bg-slate-50 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200/90 shadow-xl text-center">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 mb-4">
+            <QrCode className="w-7 h-7" />
+          </div>
+          <h1 className="text-2xl font-black text-slate-900 font-['Space_Grotesk']">
+            Track E-Waste Device Passport
+          </h1>
+          <p className="text-xs text-slate-500 mt-1.5 mb-6">
+            Enter your unique EcoLoop Device ID (for example, <span className="font-mono font-bold text-slate-700">ECL-2026-94812</span>) or scan its QR code to view chain-of-custody history.
+          </p>
+          <form onSubmit={handleLookupSubmit} className="space-y-3">
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+              <input
+                type="text"
+                required
+                value={lookupCode}
+                onChange={(e) => setLookupCode(e.target.value)}
+                placeholder="Enter Device Code (e.g. ECL-2026-94812)"
+                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full py-3 bg-forest-900 hover:bg-forest-950 text-white rounded-xl text-xs font-bold shadow-md transition-colors"
+            >
+              Track Device
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   if (error || !device) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 text-center">
@@ -79,12 +135,20 @@ export const QRCodeTrackingPage: React.FC = () => {
         <p className="text-xs text-slate-500 mt-1 max-w-sm">
           {error || `No verified device corresponds to code "${deviceCode}". Please verify QR code integrity.`}
         </p>
-        <Link
-          to="/"
-          className="mt-6 px-4 py-2 bg-forest-900 text-white rounded-xl text-xs font-bold shadow-xs"
-        >
-          Return to EcoLoop Home
-        </Link>
+        <div className="mt-6 flex items-center gap-3">
+          <Link
+            to="/track"
+            className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold"
+          >
+            Search Another ID
+          </Link>
+          <Link
+            to="/"
+            className="px-4 py-2 bg-forest-900 text-white rounded-xl text-xs font-bold shadow-xs"
+          >
+            Return to EcoLoop Home
+          </Link>
+        </div>
       </div>
     );
   }
