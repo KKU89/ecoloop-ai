@@ -133,15 +133,9 @@ export const Navbar: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Link
                   to="/login"
-                  className="px-3.5 py-2 text-sm font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 rounded-lg transition-colors"
-                >
-                  Log In
-                </Link>
-                <Link
-                  to="/register"
                   className="px-4 py-2 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg shadow-sm transition-all"
                 >
-                  Get Started
+                  Log In
                 </Link>
               </div>
             )}
@@ -217,16 +211,9 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 text-center text-slate-700 font-semibold border rounded-lg"
-              >
-                Log In
-              </Link>
-              <Link
-                to="/register"
-                onClick={() => setMobileMenuOpen(false)}
                 className="block px-3 py-2 text-center text-white bg-emerald-700 font-semibold rounded-lg"
               >
-                Get Started
+                Log In
               </Link>
             </div>
           )}
