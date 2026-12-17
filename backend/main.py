@@ -217,7 +217,7 @@ def register(req: RegisterRequest):
         user_id = str(uuid.uuid4())
         hashed = hash_password(req.password)
         now = datetime.datetime.utcnow().isoformat()
-        assigned_role = "admin" if req.role == "admin" else "user"
+        assigned_role = "user"
 
         cursor.execute("""
         INSERT INTO profiles (id, email, password_hash, full_name, role, phone, address, created_at, updated_at)

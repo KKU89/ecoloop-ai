@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Sparkles, Shield, User, Mail, Lock, Phone, MapPin, AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Sparkles, User, Mail, Lock, Phone, MapPin, AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export const RegisterPage: React.FC = () => {
   const { register } = useAuth();
@@ -12,7 +12,6 @@ export const RegisterPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [role, setRole] = useState<'user' | 'admin'>('user');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
 
@@ -39,11 +38,10 @@ export const RegisterPage: React.FC = () => {
         full_name: fullName.trim(),
         email: email.trim(),
         password,
-        role,
         phone: phone.trim(),
         address: address.trim()
       });
-      navigate(role === 'admin' ? '/admin' : '/dashboard');
+      navigate('/dashboard');
     } catch (err: any) {
       setError(err.message || 'Account creation failed. Please check your inputs.');
     } finally {
@@ -74,39 +72,6 @@ export const RegisterPage: React.FC = () => {
         )}
 
         <form className="space-y-4" onSubmit={handleSubmit}>
-          {/* Role Selection Tabs */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Account Role
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setRole('user')}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all ${
-                  role === 'user'
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-900 shadow-xs'
-                    : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
-                }`}
-              >
-                <User className="w-4 h-4" />
-                User Account
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole('admin')}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all ${
-                  role === 'admin'
-                    ? 'border-amber-600 bg-amber-50 text-amber-900 shadow-xs'
-                    : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
-                }`}
-              >
-                <Shield className="w-4 h-4" />
-                Admin Account
-              </button>
-            </div>
-          </div>
-
           <div>
             <label htmlFor="reg-name" className="block text-xs font-bold text-slate-700 mb-1">
               Full Name
